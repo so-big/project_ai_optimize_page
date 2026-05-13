@@ -1,0 +1,872 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Project AI Optimize - local RAG assistant with CPU/GPU Windows installers." />
+  <title>Project AI Optimize</title>
+  <style>
+    :root {
+      --ink: #19211d;
+      --muted: #5b6860;
+      --paper: #f8f6f1;
+      --surface: #ffffff;
+      --line: #d9d3c7;
+      --green: #167263;
+      --teal: #1d8c9d;
+      --amber: #c6862a;
+      --red: #b94a3d;
+      --dark: #233129;
+      --shadow: 0 18px 50px rgba(31, 42, 35, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--ink);
+      background: var(--paper);
+      line-height: 1.65;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 14px clamp(18px, 4vw, 54px);
+      background: rgba(248, 246, 241, 0.86);
+      border-bottom: 1px solid rgba(217, 211, 199, 0.72);
+      backdrop-filter: blur(14px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 780;
+      letter-spacing: 0;
+      white-space: nowrap;
+    }
+
+    .mark {
+      display: grid;
+      width: 34px;
+      height: 34px;
+      place-items: center;
+      color: #fff;
+      background: var(--green);
+      border-radius: 8px;
+      font-weight: 900;
+    }
+
+    .nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .nav a {
+      padding: 7px 9px;
+      border-radius: 6px;
+    }
+
+    .nav a:hover {
+      color: var(--ink);
+      background: rgba(22, 114, 99, 0.08);
+    }
+
+    .hero {
+      min-height: 88vh;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(340px, 0.9fr);
+      gap: clamp(30px, 5vw, 78px);
+      align-items: center;
+      padding: clamp(42px, 7vw, 92px) clamp(18px, 6vw, 76px) 42px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 16px;
+      color: var(--green);
+      font-size: 13px;
+      font-weight: 760;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 18px;
+      height: 2px;
+      background: var(--green);
+      border-radius: 999px;
+    }
+
+    h1, h2, h3, p {
+      margin-top: 0;
+    }
+
+    h1 {
+      max-width: 820px;
+      margin-bottom: 18px;
+      font-size: clamp(44px, 7vw, 88px);
+      line-height: 0.98;
+      letter-spacing: 0;
+    }
+
+    .lead {
+      max-width: 720px;
+      color: var(--muted);
+      font-size: clamp(18px, 2.2vw, 23px);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 30px;
+    }
+
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 10px 15px;
+      color: #fff;
+      background: var(--green);
+      border: 1px solid var(--green);
+      border-radius: 7px;
+      font-weight: 760;
+    }
+
+    .button.secondary {
+      color: var(--ink);
+      background: transparent;
+      border-color: var(--line);
+    }
+
+    .button:hover {
+      transform: translateY(-1px);
+    }
+
+    .hero-visual {
+      position: relative;
+      min-height: 520px;
+      display: grid;
+      align-content: center;
+    }
+
+    #flowCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border-radius: 8px;
+    }
+
+    .demo-window {
+      position: relative;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid rgba(217, 211, 199, 0.92);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+    }
+
+    .window-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      color: #edf7f3;
+      background: var(--dark);
+      font-size: 13px;
+      font-weight: 740;
+    }
+
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #63d297;
+      box-shadow: 0 0 0 4px rgba(99, 210, 151, 0.16);
+    }
+
+    .chat-demo {
+      display: grid;
+      gap: 14px;
+      padding: 18px;
+      min-height: 420px;
+    }
+
+    .bubble {
+      max-width: 88%;
+      padding: 12px 14px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--surface);
+      font-size: 15px;
+    }
+
+    .bubble.user {
+      justify-self: end;
+      color: #fff;
+      background: var(--green);
+      border-color: var(--green);
+    }
+
+    .bubble.ai {
+      justify-self: start;
+    }
+
+    .bubble small {
+      display: block;
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: auto;
+    }
+
+    .metric {
+      padding: 12px;
+      background: #f3f0e8;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+    }
+
+    .metric strong {
+      display: block;
+      font-size: 20px;
+      line-height: 1.15;
+    }
+
+    .metric span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    section {
+      padding: clamp(52px, 8vw, 86px) clamp(18px, 6vw, 76px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .section-head {
+      max-width: 760px;
+      margin-bottom: 30px;
+    }
+
+    h2 {
+      margin-bottom: 10px;
+      font-size: clamp(30px, 4vw, 48px);
+      line-height: 1.08;
+      letter-spacing: 0;
+    }
+
+    .section-head p {
+      color: var(--muted);
+      font-size: 18px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      min-height: 190px;
+      padding: 20px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: 0 10px 28px rgba(31, 42, 35, 0.06);
+    }
+
+    .card h3 {
+      margin-bottom: 8px;
+      font-size: 19px;
+    }
+
+    .card p {
+      color: var(--muted);
+    }
+
+    .tag {
+      display: inline-flex;
+      margin-bottom: 14px;
+      padding: 4px 8px;
+      color: var(--green);
+      background: rgba(22, 114, 99, 0.1);
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .pipeline {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+      counter-reset: step;
+    }
+
+    .step {
+      position: relative;
+      min-height: 168px;
+      padding: 18px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+    }
+
+    .step::before {
+      counter-increment: step;
+      content: counter(step);
+      display: grid;
+      width: 30px;
+      height: 30px;
+      margin-bottom: 18px;
+      place-items: center;
+      color: #fff;
+      background: var(--dark);
+      border-radius: 6px;
+      font-weight: 850;
+    }
+
+    .step h3 {
+      margin-bottom: 6px;
+      font-size: 17px;
+    }
+
+    .step p {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .install-panel {
+      display: grid;
+      grid-template-columns: 290px minmax(0, 1fr);
+      overflow: hidden;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+    }
+
+    .tabs {
+      display: grid;
+      align-content: start;
+      gap: 8px;
+      padding: 18px;
+      background: #eee8dc;
+      border-right: 1px solid var(--line);
+    }
+
+    .tab {
+      width: 100%;
+      padding: 12px 13px;
+      color: var(--ink);
+      text-align: left;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 7px;
+      cursor: pointer;
+      font: inherit;
+      font-weight: 740;
+    }
+
+    .tab[aria-selected="true"] {
+      background: var(--surface);
+      border-color: var(--line);
+      box-shadow: 0 8px 20px rgba(31, 42, 35, 0.08);
+    }
+
+    .tab span {
+      display: block;
+      margin-top: 2px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .tab-content {
+      padding: 22px;
+    }
+
+    pre {
+      overflow: auto;
+      margin: 0;
+      padding: 18px;
+      color: #edf7f3;
+      background: #17211b;
+      border-radius: 8px;
+      font-size: 14px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+    }
+
+    .copy-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .copy-row p {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .copy-button {
+      min-height: 38px;
+      padding: 8px 12px;
+      color: var(--ink);
+      background: #f3f0e8;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      cursor: pointer;
+      font-weight: 750;
+    }
+
+    .specs {
+      display: grid;
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+      gap: 16px;
+    }
+
+    .spec-list {
+      display: grid;
+      gap: 10px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .spec-list li {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .spec-list span {
+      color: var(--muted);
+    }
+
+    .footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 26px clamp(18px, 6vw, 76px);
+      color: #dce7e2;
+      background: var(--dark);
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 520ms ease, transform 520ms ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 980px) {
+      .hero,
+      .install-panel,
+      .specs {
+        grid-template-columns: 1fr;
+      }
+
+      .hero {
+        min-height: auto;
+      }
+
+      .hero-visual {
+        min-height: 460px;
+      }
+
+      .grid,
+      .pipeline {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .tabs {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .topbar {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .nav {
+        justify-content: flex-start;
+      }
+
+      .grid,
+      .pipeline,
+      .metrics {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-visual {
+        min-height: 390px;
+      }
+
+      .chat-demo {
+        min-height: 330px;
+      }
+
+      .tabs {
+        grid-template-columns: 1fr;
+      }
+
+      .copy-row {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#top" aria-label="Project AI Optimize home">
+      <span class="mark">AI</span>
+      <span>Project AI Optimize</span>
+    </a>
+    <nav class="nav" aria-label="Main navigation">
+      <a href="#features">Features</a>
+      <a href="#pipeline">Pipeline</a>
+      <a href="#install">Install</a>
+      <a href="#tested">Tested</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div>
+        <span class="eyebrow">Local RAG Assistant</span>
+        <h1>AI chat สำหรับค้นและตอบจากข้อมูลโปรเจกต์ในเครื่อง</h1>
+        <p class="lead">
+          Project AI Optimize รวม FastAPI, web chat, vector search, reranker และ Typhoon GGUF
+          ให้รันได้ทั้ง CPU และ NVIDIA GPU พร้อมสคริปต์ติดตั้ง Windows แบบกดใช้งานได้จริง
+        </p>
+        <div class="actions">
+          <a class="button" href="#install">ดูวิธีติดตั้ง</a>
+          <a class="button secondary" href="#pipeline">ดูภาพรวมระบบ</a>
+        </div>
+      </div>
+
+      <div class="hero-visual" aria-label="Web chat preview">
+        <canvas id="flowCanvas" aria-hidden="true"></canvas>
+        <div class="demo-window">
+          <div class="window-title">
+            <span>AI Optimize Web Chat</span>
+            <span class="status-dot" aria-hidden="true"></span>
+          </div>
+          <div class="chat-demo">
+            <div class="bubble user">รู้จักพี่บิ๊กไหม</div>
+            <div class="bubble ai">
+              พบข้อมูลที่เกี่ยวข้องในฐานข้อมูลท้องถิ่น และใช้ข้อมูลนั้นเป็นหลักในการตอบ
+              <small>SEARCH MODE (LEXICAL) / reranker: ONNX</small>
+            </div>
+            <div class="bubble user">รู้จักพี่แววไหม</div>
+            <div class="bubble ai">
+              ยังไม่พบข้อมูลเกี่ยวกับ "พี่แวว" ในฐานข้อมูลท้องถิ่นครับ
+              <small>NOT FOUND / history disabled</small>
+            </div>
+            <div class="metrics" aria-label="Runtime highlights">
+              <div class="metric"><strong>CPU</strong><span>one-click install</span></div>
+              <div class="metric"><strong>GPU</strong><span>LLM offload</span></div>
+              <div class="metric"><strong>RAG</strong><span>local data first</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="features">
+      <div class="section-head reveal">
+        <h2>จุดเด่นของโปรเจกต์</h2>
+        <p>ออกแบบมาให้ใช้งาน local-first มี log ชัด และลดอาการตอบมั่วจากประวัติแชทเดิม</p>
+      </div>
+      <div class="grid">
+        <article class="card reveal">
+          <span class="tag">Local First</span>
+          <h3>ใช้ข้อมูลในเครื่องเป็นหลัก</h3>
+          <p>ดึง context จาก vector database และบังคับให้ข้อมูลที่ค้นเจอรอบปัจจุบันสำคัญกว่าประวัติแชทเก่า</p>
+        </article>
+        <article class="card reveal">
+          <span class="tag">CPU/GPU</span>
+          <h3>ติดตั้งได้สองโหมด</h3>
+          <p>มีสคริปต์ Windows แยก CPU และ GPU เพื่อให้เลือก runtime ได้ชัดเจนโดยไม่ต้องแก้โค้ดเอง</p>
+        </article>
+        <article class="card reveal">
+          <span class="tag">Rerank</span>
+          <h3>ONNX reranker fallback</h3>
+          <p>ถ้า OpenVINO reranker ไม่พร้อม ระบบใช้ ONNX CPU fallback ที่ทดสอบแล้วว่าใช้งานได้จริง</p>
+        </article>
+        <article class="card reveal">
+          <span class="tag">Guardrails</span>
+          <h3>กัน memory contamination</h3>
+          <p>คำถาม factual ที่ค้นไม่เจอจะไม่เอาประวัติแชทมาเดา และตอบ not found แบบ deterministic</p>
+        </article>
+        <article class="card reveal">
+          <span class="tag">Debug</span>
+          <h3>CMD log แบบละเอียด</h3>
+          <p>โหมด webdev แสดง score, threshold, search path, context reason และ prompt เพื่อ debug ได้ใกล้เคียง CLI mode</p>
+        </article>
+        <article class="card reveal">
+          <span class="tag">Webdev</span>
+          <h3>พร้อมหน้าเว็บแชท</h3>
+          <p>สคริปต์ start webdev เปิด API และ Vite frontend พร้อมรอจน backend พร้อมก่อนเปิด browser</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="pipeline">
+      <div class="section-head reveal">
+        <h2>Pipeline การตอบคำถาม</h2>
+        <p>flow หลักถูกจัดให้ค้นข้อมูลก่อน ตัดสินใจ mode แล้วค่อยสร้างคำตอบจากหลักฐานที่ผ่านเกณฑ์</p>
+      </div>
+      <div class="pipeline">
+        <article class="step reveal">
+          <h3>Query</h3>
+          <p>รับคำถามจาก web chat หรือ CLI พร้อม optional spell correction</p>
+        </article>
+        <article class="step reveal">
+          <h3>Classify</h3>
+          <p>เลือกหมวดฐานข้อมูลที่น่าจะเกี่ยวข้อง แล้ว fallback ไปหมวดรวมเมื่อจำเป็น</p>
+        </article>
+        <article class="step reveal">
+          <h3>Retrieve</h3>
+          <p>ค้น vector context และ rerank เพื่อจัดลำดับเอกสารที่ใกล้คำถามที่สุด</p>
+        </article>
+        <article class="step reveal">
+          <h3>Decide</h3>
+          <p>แยก FOUND, WEAK, LEXICAL, NOT_FOUND และ CHAT ด้วย threshold และ lexical evidence</p>
+        </article>
+        <article class="step reveal">
+          <h3>Answer</h3>
+          <p>ส่งเฉพาะ context ที่ผ่านเข้า prompt หรือ bypass LLM เมื่อต้องตอบ not found</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="install">
+      <div class="section-head reveal">
+        <h2>เริ่มใช้งานบน Windows</h2>
+        <p>เลือกสคริปต์ตาม runtime ที่ต้องการ ทั้งสองโหมดจะสร้าง `py_core\.venv` ใหม่ตอนติดตั้งเต็ม</p>
+      </div>
+      <div class="install-panel reveal">
+        <div class="tabs" role="tablist" aria-label="Install mode">
+          <button class="tab" type="button" role="tab" aria-selected="true" data-tab="cpu">
+            CPU mode
+            <span>ไม่ต้องมี NVIDIA GPU</span>
+          </button>
+          <button class="tab" type="button" role="tab" aria-selected="false" data-tab="gpu">
+            GPU mode
+            <span>NVIDIA LLM offload</span>
+          </button>
+        </div>
+        <div class="tab-content">
+          <div class="copy-row">
+            <p id="installText">ติดตั้ง CPU dependencies และ web dependencies</p>
+            <button class="copy-button" type="button" data-copy>Copy</button>
+          </div>
+          <pre><code id="installCode">install_win_cpu.bat
+start_web_dev_cpu.bat</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <section id="tested">
+      <div class="section-head reveal">
+        <h2>สภาพแวดล้อมที่ทดสอบแล้ว</h2>
+        <p>ข้อมูลนี้ใส่ไว้เพื่อให้เทียบเคียงตอนติดตั้งบนเครื่องอื่นได้ง่ายขึ้น</p>
+      </div>
+      <div class="specs">
+        <article class="card reveal">
+          <span class="tag">Machine</span>
+          <h3>Acer ConceptD CN715-71P</h3>
+          <ul class="spec-list">
+            <li><span>OS</span><strong>Windows 11 Pro N 22631</strong></li>
+            <li><span>CPU</span><strong>i7-9750H, 6C/12T</strong></li>
+            <li><span>RAM</span><strong>32 GB</strong></li>
+            <li><span>Python</span><strong>3.10.11</strong></li>
+            <li><span>Node / npm</span><strong>24.15.0 / 11.12.1</strong></li>
+          </ul>
+        </article>
+        <article class="card reveal">
+          <span class="tag">GPU test</span>
+          <h3>NVIDIA Quadro RTX 5000 Max-Q</h3>
+          <ul class="spec-list">
+            <li><span>VRAM</span><strong>16 GB</strong></li>
+            <li><span>Driver</span><strong>595.97</strong></li>
+            <li><span>CUDA by nvidia-smi</span><strong>13.2</strong></li>
+            <li><span>Torch</span><strong>2.11.0+cu128</strong></li>
+            <li><span>LLM runtime</span><strong>gpu, n_gpu_layers=-1</strong></li>
+          </ul>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <strong>Project AI Optimize</strong>
+    <span>Static project page for GitHub Pages</span>
+  </footer>
+
+  <script>
+    const installModes = {
+      cpu: {
+        text: "ติดตั้ง CPU dependencies และ web dependencies",
+        code: "install_win_cpu.bat\nstart_web_dev_cpu.bat"
+      },
+      gpu: {
+        text: "ติดตั้ง NVIDIA GPU dependencies สำหรับ LLM offload",
+        code: "install_win_gpu.bat\nstart_web_dev_gpu.bat"
+      }
+    };
+
+    const tabs = document.querySelectorAll(".tab");
+    const installText = document.querySelector("#installText");
+    const installCode = document.querySelector("#installCode");
+    const copyButton = document.querySelector("[data-copy]");
+
+    tabs.forEach((tab) => {
+      tab.addEventListener("click", () => {
+        const mode = tab.dataset.tab;
+        tabs.forEach((item) => item.setAttribute("aria-selected", String(item === tab)));
+        installText.textContent = installModes[mode].text;
+        installCode.textContent = installModes[mode].code;
+        copyButton.textContent = "Copy";
+      });
+    });
+
+    copyButton.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(installCode.textContent.trim());
+        copyButton.textContent = "Copied";
+      } catch {
+        copyButton.textContent = "Select text";
+      }
+    });
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("visible");
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+
+    document.querySelectorAll(".reveal").forEach((element) => observer.observe(element));
+
+    const canvas = document.querySelector("#flowCanvas");
+    const context = canvas.getContext("2d");
+    const colors = ["#167263", "#1d8c9d", "#c6862a", "#b94a3d"];
+    let points = [];
+
+    function resizeCanvas() {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(rect.width * dpr);
+      canvas.height = Math.floor(rect.height * dpr);
+      context.setTransform(dpr, 0, 0, dpr, 0, 0);
+      points = Array.from({ length: 28 }, (_, index) => ({
+        x: Math.random() * rect.width,
+        y: Math.random() * rect.height,
+        vx: (Math.random() - 0.5) * 0.28,
+        vy: (Math.random() - 0.5) * 0.28,
+        color: colors[index % colors.length]
+      }));
+    }
+
+    function drawCanvas() {
+      const rect = canvas.getBoundingClientRect();
+      context.clearRect(0, 0, rect.width, rect.height);
+      context.fillStyle = "rgba(248, 246, 241, 0.42)";
+      context.fillRect(0, 0, rect.width, rect.height);
+
+      points.forEach((point) => {
+        point.x += point.vx;
+        point.y += point.vy;
+        if (point.x < 0 || point.x > rect.width) point.vx *= -1;
+        if (point.y < 0 || point.y > rect.height) point.vy *= -1;
+      });
+
+      for (let i = 0; i < points.length; i += 1) {
+        for (let j = i + 1; j < points.length; j += 1) {
+          const a = points[i];
+          const b = points[j];
+          const distance = Math.hypot(a.x - b.x, a.y - b.y);
+          if (distance < 118) {
+            context.strokeStyle = `rgba(22, 114, 99, ${0.16 * (1 - distance / 118)})`;
+            context.lineWidth = 1;
+            context.beginPath();
+            context.moveTo(a.x, a.y);
+            context.lineTo(b.x, b.y);
+            context.stroke();
+          }
+        }
+      }
+
+      points.forEach((point) => {
+        context.fillStyle = point.color;
+        context.globalAlpha = 0.55;
+        context.beginPath();
+        context.arc(point.x, point.y, 3.2, 0, Math.PI * 2);
+        context.fill();
+      });
+      context.globalAlpha = 1;
+      requestAnimationFrame(drawCanvas);
+    }
+
+    resizeCanvas();
+    drawCanvas();
+    window.addEventListener("resize", resizeCanvas);
+  </script>
+</body>
+</html>
